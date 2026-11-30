@@ -8,6 +8,10 @@
   var ADS_ID = 'AW-18064156365';
   var tagsLoaded = false;
   var returnFocus = null;
+  var META_PIXEL_ID = '1441386701533730';
+  var LEAD_FLAG_KEY = 'morey-digital-lead-pending';
+  var LEAD_FLAG_MAX_AGE = 30 * 60 * 1000;
+  var metaLoaded = false;
 
   function readChoice() {
     try {
@@ -40,7 +44,7 @@
     }
     names.forEach(function (name) {
       var analytics = /^(?:_ga(?:_|$)|_gid$|_gat(?:_|$))/.test(name);
-      var advertising = /^(?:_gcl_|_gac_|__gads$|__gpi$|__eoi$)/.test(name);
+      var advertising = /^(?:_gcl_|_gac_|__gads$|__gpi$|__eoi$|_fbp$|_fbc$)/.test(name);
       if ((!preferences.analytics && analytics) || (!preferences.advertising && advertising)) {
         domains.forEach(function (domain) {
           document.cookie = name + '=; Max-Age=0; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/' +
@@ -48,6 +52,35 @@
         });
       }
     });
+  }
+
+  // Meta Pixel: loaded only after Advertising consent, same as Google Ads.
+  function loadMetaPixel() {
+    // Not on hosted client pages such as sunroof.html; Google tags there are unchanged.
+    if (metaLoaded || /\/sunroof(?:\.html)?$/.test(window.location.pathname)) return;
+    metaLoaded = true;
+    /* Standard Meta Pixel base code */
+    !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+    n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;
+    n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;
+    t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,
+    document,'script','https://connect.facebook.net/en_US/fbevents.js');
+    window.fbq('init', META_PIXEL_ID);
+    window.fbq('track', 'PageView');
+    // Lead: Formspree redirects to thank-you.html only after a successful submission.
+    // Require the flag set on submit in this tab so direct visits or reloads never count.
+    if (/\/thank-you(?:\.html)?$/.test(window.location.pathname)) {
+      var pending = null;
+      try {
+        pending = Number(sessionStorage.getItem(LEAD_FLAG_KEY));
+        sessionStorage.removeItem(LEAD_FLAG_KEY);
+      } catch (error) { /* Storage may be unavailable. */ }
+      if (pending && Date.now() - pending < LEAD_FLAG_MAX_AGE) window.fbq('track', 'Lead');
+    }
+  }
+
+  function trackMeta(eventName) {
+    if (typeof window.fbq === 'function') window.fbq('track', eventName);
   }
 
   function loadAllowedTags(preferences) {
@@ -82,6 +115,7 @@
     script.src = 'https://www.googletagmanager.com/gtag/js?id=' +
       encodeURIComponent(preferences.analytics ? GA_ID : ADS_ID);
     document.head.appendChild(script);
+    if (preferences.advertising) loadMetaPixel();
   }
 
   var panel = document.createElement('section');
@@ -95,7 +129,7 @@
       '<p>We use essential storage to remember your choices for 180 days. With your permission, we also use Google tools for the purposes below. You can use the website and contact us without accepting optional cookies.</p>' +
       '<div class="md-consent-options">' +
         '<label><input type="checkbox" id="md-consent-analytics"><span><strong>Analytics</strong>Help us understand visits and improve the website using Google Analytics.</span></label>' +
-        '<label><input type="checkbox" id="md-consent-advertising"><span><strong>Advertising</strong>Measure our Google ads and support personalised advertising using Google Ads.</span></label>' +
+        '<label><input type="checkbox" id="md-consent-advertising"><span><strong>Advertising</strong>Measure our ads and support personalised advertising using Google Ads and the Meta Pixel.</span></label>' +
       '</div>' +
       '<div class="md-consent-actions">' +
         '<button type="button" data-consent-action="reject">Reject optional</button>' +
@@ -165,6 +199,21 @@
     if (choice) { panel.hidden = true; loadAllowedTags(choice); }
     else { analyticsInput.checked = false; advertisingInput.checked = false; closeButton.hidden = true; panel.hidden = false; }
   });
+
+  // Contact: clicks on Morey Digital's own WhatsApp, phone, email or booking links.
+  // Client demo numbers on the portfolio (e.g. Stargas) are deliberately excluded.
+  var CONTACT_LINK = /^(?:https?:\/\/(?:wa\.me\/353873999296|api\.whatsapp\.com\/send\?phone=353873999296)|tel:\+?(?:353)?0?61970045$|tel:\+?(?:353)?0?873999296$|mailto:conor@moreydigital\.ie|https?:\/\/(?:[\w-]+\.)?(?:calendly\.com|cal\.com|tidycal\.com)\/)/i;
+  document.addEventListener('click', function (event) {
+    var link = event.target && event.target.closest ? event.target.closest('a[href]') : null;
+    if (link && CONTACT_LINK.test(link.getAttribute('href') || '')) trackMeta('Contact');
+  }, true);
+  // Mark a Formspree submission so thank-you.html can count it as a Lead.
+  document.addEventListener('submit', function (event) {
+    var form = event.target;
+    if (!form || !form.getAttribute || !/^https:\/\/formspree\.io\//.test(form.getAttribute('action') || '')) return;
+    if (!choice || !choice.advertising) return;
+    try { sessionStorage.setItem(LEAD_FLAG_KEY, String(Date.now())); } catch (error) { /* Storage may be unavailable. */ }
+  }, true);
 
   clearMeasurementCookies(choice || { analytics: false, advertising: false });
   if (choice) loadAllowedTags(choice);
