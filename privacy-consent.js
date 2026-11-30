@@ -56,7 +56,8 @@
 
   // Meta Pixel: loaded only after Advertising consent, same as Google Ads.
   function loadMetaPixel() {
-    if (metaLoaded) return;
+    // Not on hosted client pages such as sunroof.html; Google tags there are unchanged.
+    if (metaLoaded || /\/sunroof(?:\.html)?$/.test(window.location.pathname)) return;
     metaLoaded = true;
     /* Standard Meta Pixel base code */
     !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?
@@ -128,7 +129,7 @@
       '<p>We use essential storage to remember your choices for 180 days. With your permission, we also use Google tools for the purposes below. You can use the website and contact us without accepting optional cookies.</p>' +
       '<div class="md-consent-options">' +
         '<label><input type="checkbox" id="md-consent-analytics"><span><strong>Analytics</strong>Help us understand visits and improve the website using Google Analytics.</span></label>' +
-        '<label><input type="checkbox" id="md-consent-advertising"><span><strong>Advertising</strong>Measure our Google ads and support personalised advertising using Google Ads.</span></label>' +
+        '<label><input type="checkbox" id="md-consent-advertising"><span><strong>Advertising</strong>Measure our ads and support personalised advertising using Google Ads and the Meta Pixel.</span></label>' +
       '</div>' +
       '<div class="md-consent-actions">' +
         '<button type="button" data-consent-action="reject">Reject optional</button>' +
