@@ -4,20 +4,26 @@
    Mobile-first. Shared across all pages.
    ===================================================================== */
 
+/* ---------- Self-hosted fonts (latin subset, variable; SIL OFL — see fonts/LICENSE-*.txt) ---------- */
+@font-face { font-family: 'Inter'; font-style: normal; font-weight: 100 900; font-display: swap;
+  src: url('fonts/inter-latin-wght-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Fraunces'; font-style: normal; font-weight: 100 900; font-display: swap;
+  src: url('fonts/fraunces-latin-opsz-normal.woff2') format('woff2'); }
+
 /* ---------- Design tokens ---------- */
 :root {
   /* Palette */
   --ink:        #0d1b2a;   /* near-black navy — headings, dark sections */
   --navy:       #16324f;   /* brand navy */
   --accent:     #0fb5a0;   /* refreshed teal accent */
-  --accent-700: #0c9384;   /* accent hover */
+  --accent-700: #0a7a6c;   /* accent text/hover — 5.2:1 on white (was #0c9384, 3.8:1) */
   --accent-100: #e3f6f3;   /* accent tint */
   --paper:      #ffffff;
   --mist:       #f6f8f9;   /* light section background */
   --mist-2:     #eef2f4;
   --line:       #e6ebee;   /* hairline borders */
   --body:       #41525e;   /* body text */
-  --muted:      #6b7a86;   /* secondary text */
+  --muted:      #5a6b78;   /* secondary text — 5.2:1 on white/mist (was #6b7a86, 4.1–4.4:1) */
   --on-dark:    rgba(255,255,255,.82);
   --on-dark-mut:rgba(255,255,255,.60);
 
@@ -122,7 +128,7 @@ main { flex: 1; }
   white-space: nowrap;
 }
 .btn:hover { transform: translateY(-2px); }
-.btn-primary { background: var(--accent); color: #fff; box-shadow: 0 8px 22px rgba(15,181,160,.28); }
+.btn-primary { background: var(--accent); color: var(--ink); box-shadow: 0 8px 22px rgba(15,181,160,.28); }
 .btn-primary:hover { background: var(--accent-700); color: #fff; box-shadow: 0 12px 28px rgba(15,181,160,.34); }
 .btn-dark { background: var(--ink); color: #fff; }
 .btn-dark:hover { background: var(--navy); color: #fff; }
@@ -304,7 +310,7 @@ main { flex: 1; }
   transition: border-color var(--t), background var(--t), box-shadow var(--t);
 }
 .field textarea { min-height: 130px; resize: vertical; }
-.field input::placeholder, .field textarea::placeholder { color: #9aa7b1; }
+.field input::placeholder, .field textarea::placeholder { color: #6f7d88; }
 .field input:focus, .field select:focus, .field textarea:focus {
   outline: none; border-color: var(--accent); background: #fff; box-shadow: 0 0 0 4px var(--accent-100);
 }
@@ -319,7 +325,7 @@ main { flex: 1; }
 @media (min-width: 680px) { .footer-grid { grid-template-columns: 1.4fr 1fr 1fr; } }
 .footer-brand .brand { color: #fff; }
 .footer-brand p { color: var(--on-dark-mut); margin-top: .9rem; max-width: 320px; font-size: .95rem; }
-.site-footer h4 { color: #fff; font-family: var(--font-sans); font-size: .82rem; text-transform: uppercase; letter-spacing: .12em; margin-bottom: 1.1rem; }
+.site-footer h4, .site-footer .footer-title { color: #fff; font-family: var(--font-sans); font-size: .82rem; text-transform: uppercase; letter-spacing: .12em; margin-bottom: 1.1rem; }
 .footer-links { display: grid; gap: .6rem; }
 .footer-links a, .footer-contact a, .footer-contact p { color: var(--on-dark-mut); font-size: .95rem; }
 .footer-links a:hover, .footer-contact a:hover { color: #fff; }
@@ -409,4 +415,43 @@ main { flex: 1; }
   .logo-track { animation: none; width: auto; flex-wrap: wrap; justify-content: center; row-gap: 2rem; }
   .logo-track > [aria-hidden="true"] { display: none; }
   .logo-marquee { -webkit-mask-image: none; mask-image: none; }
+}
+
+
+/* =====================================================================
+   Audit fixes (Dec 2026)
+   ===================================================================== */
+
+/* Fix 1 — hero is above the fold: show immediately so LCP isn't delayed by the fade-in */
+.hero .reveal { opacity: 1; transform: none; transition: none; }
+
+/* Images: <picture> wrappers must not add boxes (logo track keeps its own rule) */
+picture { display: contents; }
+.logo-track > picture { display: block; flex: none; }
+.logo-track > picture img { height: 46px; width: auto; display: block; }
+.logo-track > picture img.wide { height: 36px; }
+.logo-track > picture img.tall { height: 64px; }
+
+/* Fix 11 — brand look kept; teal text on dark sections uses the bright accent */
+.bg-ink .accent-text { color: var(--accent); }
+.bg-ink .btn-primary:hover { background: #fff; color: var(--ink); }
+
+/* Fix 2 — phone is one tap away */
+.nav-phone { display: none; font-weight: 600; color: var(--ink); white-space: nowrap; padding: .4rem .5rem; }
+.nav-phone:hover { color: var(--accent-700); }
+@media (min-width: 1060px) { .nav-phone { display: inline-block; } }
+.hero-call { margin-top: 1rem; font-size: .95rem; color: var(--body); }
+.hero-call a { font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+.hero-call + .hero-meta { margin-top: 1.6rem; }
+.form-call { margin-top: .9rem; text-align: center; font-size: .92rem; color: var(--body); }
+.form-call a { font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+.call-bar { display: none; }
+@media (max-width: 859px) {
+  .call-bar { display: flex; position: fixed; left: 0; right: 0; bottom: 0; z-index: 900; background: #0d1b2a;
+    padding: .6rem .75rem calc(.6rem + env(safe-area-inset-bottom)); gap: .6rem; }
+  .call-bar a { flex: 1; display: flex; align-items: center; justify-content: center; min-height: 44px; padding: .5rem 1rem;
+    border-radius: 999px; font-weight: 600; color: #fff; border: 1.5px solid rgba(255,255,255,.35); }
+  .call-bar a:last-child { background: #0fb5a0; border-color: #0fb5a0; color: #0d1b2a; }
+  body { padding-bottom: 4.5rem; }
+  .wa-float { bottom: 5.5rem; }
 }

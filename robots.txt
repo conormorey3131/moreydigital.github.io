@@ -3,6 +3,3 @@ Allow: /
 
 # Sitemaps
 Sitemap: https://moreydigital.ie/sitemap.xml
-
-# Crawl-delay
-Crawl-delay: 1

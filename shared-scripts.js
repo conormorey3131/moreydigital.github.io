@@ -64,3 +64,53 @@
     });
   });
 })();
+
+// =====================================================================
+// HubSpot lead routing — DORMANT until a form GUID is set.
+// Formspree stays the primary route (email + thank-you redirect). When
+// HUBSPOT.formGuid is filled in, each Formspree form submission is also
+// sent (fire-and-forget) to the HubSpot Forms API so the lead lands in
+// the CRM. Needs: a HubSpot form (Marketing > Lead capture > Forms) with
+// the fields firstname, lastname, email, phone, company, website, message;
+// copy its form GUID below. If the form has a GDPR/consent checkbox, add
+// legalConsentOptions to the payload. Portal ID is Conor's (149043825).
+// =====================================================================
+(function () {
+  'use strict';
+  var HUBSPOT = {
+    portalId: '149043825',
+    formGuid: ''            // TODO(Conor): paste the HubSpot form GUID here to switch routing on
+  };
+  if (!HUBSPOT.portalId || !HUBSPOT.formGuid) return;
+  var ENDPOINT = 'https://api.hsforms.com/submissions/v3/integration/submit/' + HUBSPOT.portalId + '/' + HUBSPOT.formGuid;
+  document.addEventListener('submit', function (event) {
+    var form = event.target;
+    if (!form || !form.getAttribute || !/^https:\/\/formspree\.io\//.test(form.getAttribute('action') || '')) return;
+    var data = new FormData(form);
+    if (data.get('_gotcha')) return;                       // honeypot filled: bot
+    var fields = [];
+    function add(name, value) { if (value) fields.push({ name: name, value: String(value) }); }
+    var full = String(data.get('name') || '').trim();
+    var sp = full.indexOf(' ');
+    add('firstname', sp > 0 ? full.slice(0, sp) : full);
+    add('lastname', sp > 0 ? full.slice(sp + 1) : '');
+    add('email', data.get('email'));
+    add('phone', data.get('phone'));
+    add('company', data.get('company'));
+    add('website', data.get('website'));
+    var extra = [];
+    ['service', 'timeline'].forEach(function (k) { if (data.get(k)) extra.push(k + ': ' + data.get(k)); });
+    add('message', [data.get('message') || data.get('notes') || '', extra.join(' | ')].filter(Boolean).join('\n\n'));
+    if (!fields.some(function (f) { return f.name === 'email'; })) return;
+    try {
+      fetch(ENDPOINT, {
+        method: 'POST', keepalive: true,
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          fields: fields,
+          context: { pageUri: window.location.href, pageName: document.title }
+        })
+      }).catch(function () { /* never block the Formspree submission */ });
+    } catch (error) { /* ignore */ }
+  }, true);
+})();

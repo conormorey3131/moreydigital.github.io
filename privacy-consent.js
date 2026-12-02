@@ -11,6 +11,7 @@
   var META_PIXEL_ID = '1441386701533730';
   var LEAD_FLAG_KEY = 'morey-digital-lead-pending';
   var LEAD_FLAG_MAX_AGE = 30 * 60 * 1000;
+  var GA_LEAD_FLAG_KEY = 'morey-digital-ga-lead-pending';
   var metaLoaded = false;
 
   function readChoice() {
@@ -110,6 +111,16 @@
       });
     }
     if (preferences.advertising) window.gtag('config', ADS_ID);
+    // GA4 lead: Formspree redirects to thank-you.html only after a successful submission.
+    // Needs Analytics consent; the flag is set on submit in this tab, so direct visits and reloads never count.
+    if (preferences.analytics && /\/thank-you(?:\.html)?$/.test(window.location.pathname)) {
+      var gaPending = null;
+      try {
+        gaPending = Number(sessionStorage.getItem(GA_LEAD_FLAG_KEY));
+        sessionStorage.removeItem(GA_LEAD_FLAG_KEY);
+      } catch (error) { /* Storage may be unavailable. */ }
+      if (gaPending && Date.now() - gaPending < LEAD_FLAG_MAX_AGE) window.gtag('event', 'generate_lead');
+    }
     var script = document.createElement('script');
     script.async = true;
     script.src = 'https://www.googletagmanager.com/gtag/js?id=' +
@@ -205,14 +216,25 @@
   var CONTACT_LINK = /^(?:https?:\/\/(?:wa\.me\/353873999296|api\.whatsapp\.com\/send\?phone=353873999296)|tel:\+?(?:353)?0?61970045$|tel:\+?(?:353)?0?873999296$|mailto:conor@moreydigital\.ie|https?:\/\/(?:[\w-]+\.)?(?:calendly\.com|cal\.com|tidycal\.com)\/)/i;
   document.addEventListener('click', function (event) {
     var link = event.target && event.target.closest ? event.target.closest('a[href]') : null;
-    if (link && CONTACT_LINK.test(link.getAttribute('href') || '')) trackMeta('Contact');
+    if (link && CONTACT_LINK.test(link.getAttribute('href') || '')) {
+      trackMeta('Contact');
+      // GA4 (Analytics consent only): which kind of contact link was used.
+      if (choice && choice.analytics && typeof window.gtag === 'function') {
+        var target = link.getAttribute('href') || '';
+        window.gtag('event', 'contact_click', {
+          contact_method: /^tel:/i.test(target) ? 'phone' : /^mailto:/i.test(target) ? 'email' : /wa\.me|whatsapp/i.test(target) ? 'whatsapp' : 'booking'
+        });
+      }
+    }
   }, true);
   // Mark a Formspree submission so thank-you.html can count it as a Lead.
   document.addEventListener('submit', function (event) {
     var form = event.target;
     if (!form || !form.getAttribute || !/^https:\/\/formspree\.io\//.test(form.getAttribute('action') || '')) return;
-    if (!choice || !choice.advertising) return;
-    try { sessionStorage.setItem(LEAD_FLAG_KEY, String(Date.now())); } catch (error) { /* Storage may be unavailable. */ }
+    try {
+      if (choice && choice.analytics) sessionStorage.setItem(GA_LEAD_FLAG_KEY, String(Date.now()));
+      if (choice && choice.advertising) sessionStorage.setItem(LEAD_FLAG_KEY, String(Date.now()));
+    } catch (error) { /* Storage may be unavailable. */ }
   }, true);
 
   clearMeasurementCookies(choice || { analytics: false, advertising: false });

@@ -3,9 +3,7 @@
         xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
   <url>
     <loc>https://moreydigital.ie/</loc>
-    <lastmod>2026-06-09</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>1.0</priority>
+    <lastmod>2026-12-02</lastmod>
     <image:image>
       <image:loc>https://moreydigital.ie/images/og-default.png</image:loc>
       <image:title>Morey Digital - Web Design, SEO &amp; Digital Growth for Irish Businesses</image:title>
@@ -13,50 +11,42 @@
   </url>
   <url>
     <loc>https://moreydigital.ie/services.html</loc>
-    <lastmod>2026-06-09</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.9</priority>
+    <lastmod>2026-12-02</lastmod>
   </url>
   <url>
     <loc>https://moreydigital.ie/social-media-management.html</loc>
-    <lastmod>2026-06-09</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.9</priority>
+    <lastmod>2026-12-02</lastmod>
   </url>
   <url>
     <loc>https://moreydigital.ie/custom-software.html</loc>
-    <lastmod>2026-08-17</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.9</priority>
+    <lastmod>2026-12-02</lastmod>
   </url>
   <url>
     <loc>https://moreydigital.ie/pricing.html</loc>
-    <lastmod>2026-06-09</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.9</priority>
+    <lastmod>2026-12-02</lastmod>
   </url>
   <url>
     <loc>https://moreydigital.ie/portfolio.html</loc>
-    <lastmod>2026-06-09</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
+    <lastmod>2026-12-02</lastmod>
   </url>
   <url>
     <loc>https://moreydigital.ie/free-website-audit.html</loc>
-    <lastmod>2026-07-06</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
+    <lastmod>2026-12-02</lastmod>
   </url>
   <url>
     <loc>https://moreydigital.ie/contact.html</loc>
-    <lastmod>2026-06-09</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
+    <lastmod>2026-12-02</lastmod>
   </url>
   <url>
     <loc>https://moreydigital.ie/about.html</loc>
-    <lastmod>2026-06-09</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
+    <lastmod>2026-12-02</lastmod>
+  </url>
+  <url>
+    <loc>https://moreydigital.ie/web-design-ireland.html</loc>
+    <lastmod>2026-12-02</lastmod>
+  </url>
+  <url>
+    <loc>https://moreydigital.ie/shopify-developer-ireland.html</loc>
+    <lastmod>2026-12-02</lastmod>
   </url>
 </urlset>
